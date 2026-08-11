@@ -22,6 +22,9 @@ Everything below (prompts, anonymity, output shape) is identical across both pat
 - **Distinct-lens assignment (diversity fix).** SSoT alone sometimes collapses multiple reviewers onto the same lens. Assign each reviewer a **distinct primary lens/axis** explicitly in its prompt (they still emit a SEED and derive STANCE from it), so the panel covers complementary angles. Guarantee coverage; keep the seed for stance entropy.
 - **Bibliography audit subagent** (`prompts/bibliography_check.md`) — one extra subagent that walks the reference list entry by entry (completeness, arXiv-vs-published, duplicates, in-text ↔ bib consistency) and cross-checks the prior-art brief for missing must-cite baselines. Writes `bibliography_check.md`.
 - **ACL format-check subagent** (`prompts/format_check.md`) — one extra subagent that checks *ACL/ARR compliance (**ACL is the default**; if the user supplies a different venue name or a guidelines/LaTeX reference, check against that and say so). Writes `format_check_acl.md`. Working from extracted text, layout-specific items are flagged VERIFY-IN-PDF.
+- **Coherence & polish subagent** (`prompts/coherence_check.md`) — **always runs**. Detects AI-generated-language tells, checks story coherence, and hunts internal inconsistencies (numbers that disagree across abstract/tables/text, contradictory claims, notation drift), cross-reference integrity (dangling/duplicate figure–table–equation refs), and mechanical/formatting defects (overflow, malformed sub/superscripts, figure-labeling errors, broken flowchart arrows/mojibake, bad captions). Its **consistency ledger** (every cross-section numeric mismatch) is the highest-value output. Writes `coherence_check.md`.
+- **Dataset-declaration subagent** (`prompts/dataset_declaration.md`) — **conditional** (see trigger below). For each dataset the paper uses: source, link, license, a **usability check** (research/redistribution/commercial/share-alike), 2–4 recent papers from reputable labs that use it (via `arxiv_search.py`), and a highlighted **license-risk** section. Writes `DATASET_DECLARATION.md`. **Only spawns when no dataset-declaration doc already exists**; if one exists it runs in a light VERIFY mode (or skips) to avoid wasting tokens.
+- **Meta-level improvement plan.** The meta-review (main thread, `prompts/metareview.md`) now also emits an objective, prioritized **Path to acceptance** — grounded in ALL agents' findings, it ranks concerns by accept-impact ("addressing #1 and #3 would plausibly move this from Major-revision to Accept; #5 is cosmetic"). This lives at the meta level *by design* — reviewers stay adversarial/critical; the constructive roadmap is synthesized once across everything, not fragmented per-reviewer.
 
 ## Inputs
 
@@ -144,12 +147,30 @@ Write `<output_dir>/results.json`:
   …
   bibliography_check.md     # line-by-line reference audit + missing must-cites
   format_check_acl.md       # ACL/ARR (default) format compliance
+  coherence_check.md        # AI-language + coherence + inconsistency + formatting (always)
+  DATASET_DECLARATION.md    # per-dataset source/license/usability + risk flags (conditional)
   meta_review.md
   concerns_table.csv
   results.json
 ```
 
-The bibliography and format checks run as two additional background subagents alongside the reviewer panel (steps 3a–3b), using `prompts/bibliography_check.md` and `prompts/format_check.md`. Fold their top findings into the meta-review's concerns where they rise to major issues (e.g. a missing same-axis baseline is both a reviewer concern and a bibliography finding).
+The audit subagents run as **additional background subagents alongside the reviewer panel** (steps 3a–3d):
+
+- **3a — bibliography** (`prompts/bibliography_check.md`) — always.
+- **3b — ACL/ARR format** (`prompts/format_check.md`) — always.
+- **3c — coherence & polish** (`prompts/coherence_check.md`) — **always.** AI-language, coherence, internal
+  inconsistency, cross-ref integrity, formatting/overflow/figure defects.
+- **3d — dataset declaration** (`prompts/dataset_declaration.md`) — **conditional.** Before spawning it, the
+  orchestrator checks whether a dataset-declaration doc already exists (look for `DATASET_DECLARATION.md` /
+  `dataset*declaration*.md` in `output_dir`, the paper's repo root, and any path the user names). **If none
+  exists → spawn in CREATE mode.** If one exists → spawn in **VERIFY mode** (pass its path; it only checks for
+  gaps/wrong licenses and emits a short diff) **or skip entirely** if the user says the declaration is final —
+  do not regenerate an existing declaration and waste tokens.
+
+Fold each subagent's top findings into the meta-review's concerns where they rise to major issues (a missing
+same-axis baseline is both a reviewer and a bibliography finding; a cross-table numeric mismatch from the
+coherence check is a credibility issue; a non-commercial dataset license is a compliance blocker). The
+meta-review then produces the **Path to acceptance** plan (below) across everything.
 
 ## Rules
 

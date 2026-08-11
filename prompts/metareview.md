@@ -17,6 +17,24 @@ Rank the reviewers by the usefulness and severity of issues they identified, mos
 ## Verdict synthesis
 A single recommended verdict — **Reject** / **Major revision** / **Minor revision** / **Accept** — reflecting the consensus. One paragraph of justification. If reviewers disagreed sharply, say so and explain which side carries more weight and why.
 
+## Path to acceptance (objective improvement plan)
+This is the constructive counterpart to the critique — synthesized once, here, across **all** inputs (every
+reviewer + the bibliography, format, coherence, and dataset subagents). Do NOT ask individual reviewers to do
+this; they stay adversarial, and you consolidate.
+
+- **Current standing → target.** State the current verdict and the realistic next rung (e.g. "Major revision →
+  Accept-with-minor", or "borderline → Findings").
+- **Ranked action list.** The specific changes that would most move the decision, most-impactful first. For each:
+  `action` — `which findings it resolves` (cite reviewer codenames / subagent) — `expected impact`
+  (**accept-blocking** / **materially raises the score** / **cosmetic**) — `effort` (quick edit / needs an
+  experiment / needs a rewrite).
+- **The single highest-leverage fix**, called out explicitly: "if you do only one thing, do X — it addresses
+  the concern shared by the most reviewers / the one flagged fatal."
+- **What NOT to spend effort on** — issues that are real but won't change the decision.
+- Be **objective and calibrated**: tie each "this would help" to a concern actually raised; don't promise
+  acceptance you can't support. If the paper's ceiling is limited (e.g. incremental with no path to novelty at
+  this venue), say so and suggest a better-fit venue rather than false hope.
+
 ## CONCERNS_TABLE_DATA
 
 After the meta-review prose, output a fenced JSON block in exactly this shape. One row per distinct major concern. For each reviewer codename present in the input, mark `true` if that reviewer raised the concern (or a clearly equivalent concern), `false` otherwise. Include only major concerns — minor issues do not belong in this table.
