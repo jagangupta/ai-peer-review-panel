@@ -1,7 +1,24 @@
 # Improvement Plan — code review findings & execution roadmap
 
-Status: **proposed** (no edits applied yet)
+Status: **in progress** — Phase A landed + safe Phase 1/2.1 fixes; Phases 2 (rest), 3, 4 pending
 Author: code review pass, 2026-08-16
+
+### Done in this pass
+- **Phase A (all):** `scripts/extract_figures.py` (new, cross-platform rasterizer) + `prompts/figure_review.md`
+  (new vision reviewer); coherence story-arc + contribution-delivery ledger (A2); reviewer lenses extended to
+  8 incl. visualization-integrity & threats-to-validity, alignment-critic cherry-pick axis sharpened (A3);
+  wired into `SKILL.md` (extraction step, 3e subagent, outputs), `README.md`, `WORKFLOW.md`, `SETUP.md` (A4).
+- **Phase 1:** UTF-8 on every file op in `spawn_reviewers.py` (1.1); stderr → per-child file, no PIPE
+  deadlock (1.2); `shutil.which("claude")` resolution for Windows (1.3); `python3`→`python` in prompts +
+  SKILL.md (1.4).
+- **Phase 2.1:** distinct-lens assignment implemented (round-robin in the script + `{lens}` in `reviewer.md`).
+- **Phase 4 (partial):** `/tmp` path removed from SKILL.md example (4.2); `--max-turns` passthrough added (4.3).
+
+### Still pending
+- **Phase 2.2/2.3:** `{audit_reports}` slot in `metareview.md` + subagent source in CONCERNS_TABLE_DATA.
+- **Phase 2.4:** de-hardcode SA-LoRA axes in `bibliography_check.md`.
+- **Phase 3:** constrain reviewer subprocess tools / trust-boundary docs.
+- **Phase 4.1:** reconcile output-path convention + `.gitignore`.
 Scope: `scripts/spawn_reviewers.py`, `prompts/*.md`, docs (`SKILL.md`, `README.md`, `WORKFLOW.md`, `SETUP.md`, `.gitignore`)
 
 This doc records what the review found and the order in which we'll fix it. It is the source of

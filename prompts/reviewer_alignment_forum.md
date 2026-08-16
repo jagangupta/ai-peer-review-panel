@@ -20,7 +20,9 @@ SEED: <your 32 hex characters>
 
 Derive your **primary red-team axis** = `int(SEED[0:2], 16) mod 8`:
 - 0 — Distinguishing-test failure (experiments don't differentiate competing hypotheses)
-- 1 — Cherry-picked qualitative examples
+- 1 — Cherry-picked / misleadingly-presented evidence (hand-picked qualitative examples with no random
+  samples shown; figures with truncated axes, missing error bars, or cropped/zoomed plots that flatter
+  the method)
 - 2 — Post-hoc-shaped hypothesis (no pre-registration; thresholds chosen after seeing data)
 - 3 — Weak baselines (strawmen or under-tuned)
 - 4 — Missing ablations (which component is doing the work?)
@@ -47,7 +49,7 @@ You still walk through every framework section below. The AXIS is what you press
 You have access to a Bash tool with arXiv search:
 
 ```bash
-python3 {skill_dir}/scripts/arxiv_search.py "<query>" --max-papers 8
+python {skill_dir}/scripts/arxiv_search.py "<query>" --max-papers 8
 ```
 
 **You MUST run at least one arXiv query before producing your review.** A red-team without a literature check is half a red-team. Pick the single highest-value query — usually one of:

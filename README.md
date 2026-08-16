@@ -52,7 +52,15 @@ Everything below is what **this repo** contributes on top of the AlexWortega ski
 6. **Leak guard for AI-vs-human comparison.** When benchmarking the panel against real human reviews (e.g.
    OpenReview), human reviews are **never** passed to any subagent; the comparison is done in the orchestrator
    only, and every AI output is grepped for human-review tokens to prove zero leakage before trusting it.
-7. **Calibration notes** from benchmarking the panel against a real OpenReview panel (`SKILL.md` -> Calibration):
+7. **Figure / visualization review (vision leg).** `scripts/extract_figures.py` rasterizes the PDF to PNGs
+   and a multimodal reviewer (`prompts/figure_review.md`) actually *looks* at the plots — flagging truncated
+   axes, missing error bars, cherry-picked qualitative examples, colorblind-unsafe palettes, caption↔figure
+   mismatches, and figure↔narrative misalignment. Degrades to text-only if no rasterizer is installed.
+8. **Broader attack angles.** Reviewer lenses extended to include **visualization integrity** and
+   **threats-to-validity / causal inference**, and lenses are now **assigned distinctly** across the panel
+   (not left to the seed) so complementary angles are guaranteed; the coherence check gained a full
+   **story-arc / contribution-delivery** audit.
+9. **Calibration notes** from benchmarking the panel against a real OpenReview panel (`SKILL.md` -> Calibration):
    it matched the human meta-verdict, found issues the humans missed, and has documented blind spots — so it is
    positioned as a **high-recall first-pass reviewer a human then calibrates**, not a replacement.
 
@@ -75,8 +83,10 @@ WORKFLOW.md       step-by-step orchestration reference
 SETUP.md          deps (pypdf, arxiv) + connector setup
 README.md         this file
 LICENSE           MIT (preserves AlexWortega's copyright; see below)
-prompts/          reviewer.md, reviewer_alignment_forum.md, bibliography_check.md, format_check.md, metareview.md
-scripts/          spawn_reviewers.py (CLI parallelism), arxiv_search.py (prior-art lookup)
+prompts/          reviewer.md, reviewer_alignment_forum.md, bibliography_check.md, format_check.md,
+                  coherence_check.md, figure_review.md, dataset_declaration.md, metareview.md
+scripts/          spawn_reviewers.py (CLI parallelism), arxiv_search.py (prior-art lookup),
+                  extract_figures.py (rasterize PDF → PNGs for the vision leg)
 ```
 
 ## License

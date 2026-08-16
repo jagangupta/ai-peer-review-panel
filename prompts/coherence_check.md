@@ -20,12 +20,23 @@ Flag phrasing that reads as LLM-generated boilerplate, with the exact quote and 
 - Uniform, hedged, contribution-free prose in Related Work ("X did A. Y did B. Z did C.") with no synthesis.
 Report a **density estimate** (roughly how many such instances per page) so the authors can gauge severity.
 
-### 2. Story / narrative coherence
-- State the paper's **1–3 core claims** in your own words. Does the abstract → intro → method → results →
-  conclusion tell **one coherent story**, or does the thread break / drift?
-- Does the abstract promise something the body doesn't deliver (or vice versa)?
-- Are the contributions listed in the intro each actually delivered and referenced later?
+### 2. Story / narrative coherence (audit the whole arc, not just spot-checks)
+- State the paper's **1–3 core claims** in your own words. Then trace the **through-line**:
+  abstract → intro → stated contributions → method → results → conclusion. Does it hold as *one*
+  coherent story, or does the thread break / drift? **Name the exact point** where it breaks if it does.
+- **Contribution-delivery ledger (required).** List each contribution the intro explicitly claims (C1,
+  C2, …). For each, point to **where in the body it is actually delivered and evidenced** (section /
+  table / figure), or mark it **UNDELIVERED**. A claimed-but-undelivered contribution is a major finding.
+- **Question posed vs answered.** What question does the abstract/intro set up? Does the paper answer
+  *that* question, or does it quietly substitute an easier / different one by the results section?
+- **Motivation → method fit.** Does the method actually follow from the problem as framed, or is there a
+  gap between the motivation and what was built?
+- **Figure/table narrative role.** Does each float earn its place in the argument, or is it decoration?
+  Flag floats that are never referenced or never interpreted.
+- Does the abstract promise something the body doesn't deliver (or vice versa)? Title/abstract **promise**
+  vs body **payoff** mismatch — quote both sides.
 - Does the conclusion claim more than the results support?
+- Output a one-line **story-arc verdict**: coherent / minor drift / thread breaks at <point> / incoherent.
 
 ### 3. Internal inconsistency (highest priority — these are credibility killers)
 - **Numbers that disagree across the paper:** the same quantity reported differently in the abstract vs a

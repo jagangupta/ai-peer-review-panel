@@ -25,9 +25,12 @@ review.
 2. **Prior-art sweep** (orchestrator): Consensus + alphaXiv + arXiv → `prior_art_brief.md`. Collate all;
    don't rely on one. (arXiv 429s under load — lean on the connectors; see `SETUP.md`.)
 3. **Reviewer runtime:** try `claude` CLI; if absent, use background Agent subagents (Sonnet). Both work.
-4. **Panel:** ≥3 reviewers with **distinct assigned lenses** (claims-vs-evidence / novelty / ablations / …)
-   + bibliography subagent + ACL format subagent (**ACL is the default**; if the venue differs, pass the
-   venue name or a guidelines/LaTeX file).
+4. **Panel:** ≥3 reviewers with **distinct assigned lenses** (claims-vs-evidence / novelty / ablations /
+   visualization-integrity / validity / …) + bibliography subagent + ACL format subagent (**ACL is the
+   default**; if the venue differs, pass the venue name or a guidelines/LaTeX file) + coherence subagent
+   (story-arc + inconsistency) + **figure/vision subagent** (rasterize the PDF via `extract_figures.py`,
+   then a multimodal reviewer looks at the plots — truncated axes, missing error bars, cherry-picked
+   figures). The figure leg runs in the orchestrator/multimodal subagent, not the text `claude -p` path.
 5. **Meta-review in the main thread** (never a subagent). Emit `meta_review.md`, `concerns_table.csv`,
    `results.json`.
 

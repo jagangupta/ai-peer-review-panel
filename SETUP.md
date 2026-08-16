@@ -9,6 +9,7 @@ Everything needed to make the skill fully functional. Nothing here is required t
 |---|---|---|
 | Skill discoverable | ask "what skills do I have" / `/paper-review` | copy dir to `~/.claude/skills/paper-review`, restart |
 | PDF extraction | `python -c "import pypdf"` | `pip install pypdf` (or use `pdftotext`) |
+| Figure rasterization (vision leg) | `python -c "import fitz"` | `pip install pymupdf` (or `pdf2image`/Poppler) — optional; skips to text-only if absent |
 | arXiv fallback | `python -c "import arxiv"` | `pip install arxiv` |
 | Consensus connector | ask "search Consensus for X" | see §2 |
 | alphaXiv connector | "list my alphaXiv library" | see §2 |
@@ -18,7 +19,8 @@ Everything needed to make the skill fully functional. Nothing here is required t
 
 ```bash
 pip install pypdf arxiv        # PDF text + arXiv fallback search
-# optional: python-docx  (DOCX papers)   |   pandoc (DOCX→text)
+pip install pymupdf            # rasterize PDF → PNGs for the figure/vision review leg (optional)
+# optional: python-docx  (DOCX papers)   |   pandoc (DOCX→text)   |   pdf2image+Poppler (figure fallback)
 ```
 
 ### Windows gotcha (important)

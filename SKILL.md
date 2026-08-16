@@ -50,6 +50,17 @@ If the user invokes the skill ambiguously, ask only for `paper` — infer the re
 
 If extraction yields fewer than ~1000 characters or text is mostly garbled (common with scanned PDFs), tell the user and stop — OCR is out of scope for this skill.
 
+**Also rasterize the figures (for the vision leg).** If the input is a PDF, render its pages to PNGs so
+the figure-review subagent (3e) can actually *see* the plots and diagrams:
+
+```bash
+python {skill_dir}/scripts/extract_figures.py --pdf <paper.pdf> --output-dir <output_dir>/figures
+```
+
+Needs a rasterizer (`pip install pymupdf`, preferred; or `pdf2image`/Poppler). If none is available the
+script exits non-zero with a clear message — that's fine, the figure leg simply skips and the run
+continues text-only. For non-PDF inputs (DOCX/txt), skip this step.
+
 ### 2. Sanity check
 
 Confirm the document looks like an academic paper (abstract, methods/results, references). If not, ask the user to confirm before proceeding.
@@ -61,8 +72,8 @@ Confirm the document looks like an academic paper (abstract, methods/results, re
 Issue exactly **one Bash call**:
 
 ```bash
-python3 {skill_dir}/scripts/spawn_reviewers.py \
-  --paper-text-file /tmp/paper_text.txt \
+python {skill_dir}/scripts/spawn_reviewers.py \
+  --paper-text-file <paper_text_file> \
   --output-dir <output_dir> \
   --skill-dir {skill_dir} \
   --num-reviewers <N> \
@@ -71,6 +82,11 @@ python3 {skill_dir}/scripts/spawn_reviewers.py \
   $([ <alignment_critic> = false ] && echo --no-alignment-critic) \
   $([ <overwrite> = true ] && echo --overwrite)
 ```
+
+`<paper_text_file>` is wherever you wrote the extracted text in step 1 — use a portable temp path
+(the session scratchpad, or `output_dir/paper_text.txt`), **not** a hardcoded `/tmp/...` (Windows has no
+`/tmp`). The script assigns each standard reviewer a **distinct** lens (round-robin over the 8-lens table
+in `reviewer.md`) so the panel covers complementary angles; the alignment critic keeps its own axis.
 
 What this does:
 - Forks `N` `claude -p --model sonnet` subprocesses concurrently. True OS-level parallelism — total wall-clock = `max(reviewer_time)`, not `sum(reviewer_time)`.
@@ -142,12 +158,14 @@ Write `<output_dir>/results.json`:
 ```
 <output_dir>/
   prior_art_brief.md        # connector-collated candidate related work (orchestrator)
+  figures/                  # rasterized PDF pages/figures for the vision leg (page_001.png, …)
   review_alfa.md
   review_bravo.md
   …
   bibliography_check.md     # line-by-line reference audit + missing must-cites
   format_check_acl.md       # ACL/ARR (default) format compliance
   coherence_check.md        # AI-language + coherence + inconsistency + formatting (always)
+  figure_review.md          # visual review of the rendered figures (when figures/ populated)
   DATASET_DECLARATION.md    # per-dataset source/license/usability + risk flags (conditional)
   meta_review.md
   concerns_table.csv
@@ -159,7 +177,14 @@ The audit subagents run as **additional background subagents alongside the revie
 - **3a — bibliography** (`prompts/bibliography_check.md`) — always.
 - **3b — ACL/ARR format** (`prompts/format_check.md`) — always.
 - **3c — coherence & polish** (`prompts/coherence_check.md`) — **always.** AI-language, coherence, internal
-  inconsistency, cross-ref integrity, formatting/overflow/figure defects.
+  inconsistency, cross-ref integrity, formatting/overflow/figure defects. Its story-coherence section now
+  produces a **contribution-delivery ledger** and a story-arc verdict.
+- **3e — figure / visualization review** (`prompts/figure_review.md`) — **when figures were rasterized.**
+  This leg is **multimodal**: run it in the **orchestrator (main thread)** or a **multimodal Agent
+  subagent that `Read`s the PNGs in `<output_dir>/figures/`** — NOT via the text-only `claude -p` path,
+  which cannot see images. It checks chart integrity (truncated axes, missing error bars, cherry-picked
+  examples), legibility/colorblind-safety, caption↔figure consistency, diagram defects, and
+  figure↔narrative alignment. Writes `figure_review.md`. If `figures/` is empty (no rasterizer), skip.
 - **3d — dataset declaration** (`prompts/dataset_declaration.md`) — **conditional.** Before spawning it, the
   orchestrator checks whether a dataset-declaration doc already exists (look for `DATASET_DECLARATION.md` /
   `dataset*declaration*.md` in `output_dir`, the paper's repo root, and any path the user names). **If none
@@ -169,7 +194,9 @@ The audit subagents run as **additional background subagents alongside the revie
 
 Fold each subagent's top findings into the meta-review's concerns where they rise to major issues (a missing
 same-axis baseline is both a reviewer and a bibliography finding; a cross-table numeric mismatch from the
-coherence check is a credibility issue; a non-commercial dataset license is a compliance blocker). The
+coherence check is a credibility issue; a **misleading truncated-axis chart or cherry-picked figure from the
+figure review** is a credibility/evidence issue; an **undelivered contribution from the coherence
+story-arc ledger** is a framing issue; a non-commercial dataset license is a compliance blocker). The
 meta-review then produces the **Path to acceptance** plan (below) across everything.
 
 ## Rules
@@ -191,7 +218,7 @@ Don't strip the SSoT block from prompts. Don't seed the reviewers from the host 
 
 ## arXiv lookup (`scripts/arxiv_search.py`)
 
-Every reviewer (standard and alignment-forum) has unconditional access to `python3 {skill_dir}/scripts/arxiv_search.py "<query>"` via Bash. The script returns `[arxiv_id] (year) Title / Authors / Summary` rows, capped at 8 results, sorted by relevance (or `--sort date` for recency). The arxiv client uses 5 s delay + 4 retries to absorb arXiv's per-IP throttling under concurrent reviewer access.
+Every reviewer (standard and alignment-forum) has unconditional access to `python {skill_dir}/scripts/arxiv_search.py "<query>"` via Bash. The script returns `[arxiv_id] (year) Title / Authors / Summary` rows, capped at 8 results, sorted by relevance (or `--sort date` for recency). The arxiv client uses 5 s delay + 4 retries to absorb arXiv's per-IP throttling under concurrent reviewer access.
 
 Reviewers are **required** to run at least one arXiv query (mandatory minimum = 1, hard cap = 3). Typical high-value queries: missing prior art, stronger baselines, replication attempts, follow-up counter-results, "first to do X" verification, established benchmarks the paper should have used. A red-team without a literature check is half a red-team — and earlier prompt versions made the call optional, which Sonnet correctly read as "skip" since the paper text is fully in the prompt.
 
